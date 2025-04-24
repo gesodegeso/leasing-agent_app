@@ -1,0 +1,2 @@
+module LeaseAssessmentsHelper
+end

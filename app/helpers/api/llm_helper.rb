@@ -1,0 +1,2 @@
+module Api::LlmHelper
+end

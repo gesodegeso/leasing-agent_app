@@ -1,0 +1,104 @@
+<!-- app/views/contracts/show.html.erb -->
+<div class="container mx-auto px-4 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-3xl font-bold"><%= @contract.title %></h1>
+    <%= link_to "一覧に戻る", contracts_path, class: "text-blue-600 hover:text-blue-900" %>
+  </div>
+  
+  <div class="flex flex-col lg:flex-row gap-6">
+    <!-- PDFビューアとハイライト -->
+    <div class="w-full lg:w-3/5 bg-white shadow-md rounded-lg overflow-hidden">
+      <div class="p-4 bg-gray-50 border-b border-gray-200">
+        <h2 class="text-xl font-bold">契約書</h2>
+      </div>
+      <div class="relative" id="pdf-container" data-pdf-url="<%= rails_blob_path(@contract.document) if @contract.document.attached? %>" data-contract-items="<%= @contract.contract_items.to_json %>" style="height: 800px;">
+        <!-- PDFがここに表示されます -->
+      </div>
+    </div>
+    
+    <!-- 抽出データ -->
+    <div class="w-full lg:w-2/5 bg-white shadow-md rounded-lg overflow-hidden">
+      <div class="p-4 bg-gray-50 border-b border-gray-200">
+        <h2 class="text-xl font-bold">抽出情報</h2>
+      </div>
+      <div class="p-4 overflow-y-auto" style="max-height: 800px;">
+        <% if @contract.contract_items.any? %>
+          <div class="space-y-4" id="contract-items">
+            <% @contract.contract_items.each do |item| %>
+              <div class="border rounded p-3 hover:bg-gray-50 contract-item transition-colors duration-200" 
+                   data-id="<%= item.id %>"
+                   data-x="<%= item.x_coordinate %>"
+                   data-y="<%= item.y_coordinate %>"
+                   data-width="<%= item.width %>"
+                   data-height="<%= item.height %>">
+                <div class="flex justify-between">
+                  <h3 class="font-medium"><%= item.name.humanize %></h3>
+                  <button class="edit-button text-blue-600 hover:text-blue-800" data-id="<%= item.id %>">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="item-value mt-1"><%= item.value %></p>
+                <form class="hidden edit-form mt-2">
+                  <div class="flex">
+                    <input type="text" name="value" value="<%= item.value %>" class="flex-grow rounded-l-md border-gray-300">
+                    <button type="submit" class="save-button bg-blue-500 text-white px-4 py-2 rounded-r-md">保存</button>
+                  </div>
+                </form>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-gray-500">契約データを処理中です... 少々お待ちください。</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  
+  <!-- リース評価セクション -->
+  <div class="mt-8 bg-white shadow-md rounded-lg overflow-hidden">
+    <div class="p-4 bg-gray-50 border-b border-gray-200">
+      <h2 class="text-xl font-bold">リース評価</h2>
+    </div>
+    <div class="p-6">
+      <% if @contract.lease_assessment.present? %>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <div class="flex items-center mb-4">
+              <div class="w-full bg-gray-200 rounded-full h-4">
+                <div class="bg-blue-600 h-4 rounded-full" style="width: <%= @contract.lease_assessment.compliance_rate %>%"></div>
+              </div>
+              <span class="ml-4 font-bold"><%= @contract.lease_assessment.compliance_rate %>% 適合</span>
+            </div>
+            
+            <div class="mb-4">
+              <h3 class="font-bold text-lg mb-2">判定</h3>
+              <div class="p-3 rounded <%= @contract.lease_assessment.assessment.downcase == 'compliant' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+                <%= @contract.lease_assessment.assessment %>
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <div class="mb-4">
+              <h3 class="font-bold text-lg mb-2">判定理由</h3>
+              <div class="p-3 rounded bg-gray-100">
+                <%= simple_format(@contract.lease_assessment.reasons) %>
+              </div>
+            </div>
+            
+            <div>
+              <h3 class="font-bold text-lg mb-2">改善提案・不足項目</h3>
+              <div class="p-3 rounded bg-gray-100">
+                <%= simple_format(@contract.lease_assessment.recommendations) %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% else %>
+        <p class="text-gray-500">リース評価を処理中です... 少々お待ちください。</p>
+      <% end %>
+    </div>
+  </div>
+</div>
